@@ -103,8 +103,7 @@ input[type=file]{padding:10px;background:#f7fbfc}
 
 
 /* ===== Cinnabon Customer Storefront: premium visual system ===== */
-@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap');
-body:not(.admin-body){font-family:'Cairo',Tahoma,Arial,sans-serif;background:linear-gradient(180deg,#e4f5f9 0%,#f2fafc 46%,#eaf7fb 100%);color:#44332e;line-height:1.8;font-weight:500}
+body:not(.admin-body){font-family:Tahoma,Arial,sans-serif;background:linear-gradient(180deg,#e4f5f9 0%,#f2fafc 46%,#eaf7fb 100%);color:#44332e;line-height:1.8;font-weight:500}
 body:not(.admin-body) .hero{padding:0 22px 34px;background:radial-gradient(ellipse at 50% -30%,#fff 0%,transparent 62%),linear-gradient(145deg,#d9f1f7 0%,#f5fbfc 65%,#eaf7fb 100%);border-bottom:1px solid #d4edf3}
 body:not(.admin-body) .newyear{min-height:52px;max-width:1100px;margin:auto;border-bottom:1px solid #91cddd55;font-size:21px;opacity:.88}
 body:not(.admin-body) .brand{padding:24px 0 18px;gap:10px}
@@ -136,7 +135,7 @@ body:not(.admin-body) .price{display:inline-flex;align-items:center;gap:5px;padd
 body:not(.admin-body) .loading,body:not(.admin-body) .empty{color:#806e67;font-weight:700}
 body:not(.admin-body) .developer-card{margin:8px auto 24px;border-radius:22px;background:linear-gradient(135deg,#d9f1f7,#f4fbfd);border-color:#c4e5ed;box-shadow:0 10px 28px #3e839414}
 body:not(.admin-body) .developer-label{font-family:inherit;font-size:12px;font-weight:800}
-body:not(.admin-body) .developer-card h2{font-family:'Cairo',Tahoma,sans-serif;font-size:21px;font-weight:900}
+body:not(.admin-body) .developer-card h2{font-family:Tahoma,Arial,sans-serif;font-size:21px;font-weight:900}
 body:not(.admin-body) .developer-phones a{font-family:'Cairo',Tahoma,sans-serif;font-weight:800}
 body:not(.admin-body) footer{background:#dff1f6;border-top:1px solid #cde8ef;color:#765047;font-family:inherit;font-weight:700;padding:20px}
 @media(max-width:700px){
@@ -166,3 +165,7 @@ body:not(.admin-body) footer{background:#dff1f6;border-top:1px solid #cde8ef;col
 }
 @media(min-width:701px) and (max-width:1000px){body:not(.admin-body) .product-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}}
 @media(prefers-reduced-motion:reduce){body:not(.admin-body) .product-card,body:not(.admin-body) .product-card img,body:not(.admin-body) .category-chip{transition:none}}
+
+/* Consistent storefront typography: no externally loaded Cairo font. */
+body:not(.admin-body),body:not(.admin-body) *{font-family:Tahoma,Arial,sans-serif}
+body:not(.admin-body) .developer-phones a{font-family:Arial,Tahoma,sans-serif;direction:ltr;font-variant-numeric:lining-nums}
