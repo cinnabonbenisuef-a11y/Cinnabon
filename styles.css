@@ -11,3 +11,6 @@
 /* Keep every category visible on desktop; retain horizontal scrolling on phones. */
 .category-list{display:flex;flex-wrap:wrap;justify-content:center;overflow:visible;max-width:100%;min-width:0;padding-inline:8px}
 @media(max-width:600px){.category-list{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;max-width:100%;padding-inline:2px}}
+
+/* Explicit light-blue background on mobile as well */
+@media(max-width:600px){body{background:#eaf7fb}.hero{background:linear-gradient(180deg,#d6f0f8 0%,#eaf7fb 72%,#eaf7fb 100%)}.container{background:transparent}}
