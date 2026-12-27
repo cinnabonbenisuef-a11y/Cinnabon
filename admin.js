@@ -32,10 +32,46 @@ function openProduct(id){
  if(!categories.length){alert("أضف قسمًا أولًا.");return;}
  const p=products.find(x=>String(x.id)===String(id));const f=$("productForm");f.reset();f.elements.id.value=p?.id||"";
  $("productDialogTitle").textContent=p?"تعديل منتج":"إضافة منتج";
- f.elements.name.value=p?.name||"";f.elements.category_id.value=p?.category_id||categories[0].id;f.elements.price.value=p?.price??"";f.elements.description.value=p?.description||"";f.elements.image_url.value=p?.image_url||"";f.elements.is_available.checked=p?.is_available??true;
+ f.elements.name.value=p?.name||"";f.elements.category_id.value=p?.category_id||categories[0].id;f.elements.price.value=p?.price??"";f.elements.description.value=p?.description||"";f.elements.product_image.value="";f.elements.is_available.checked=p?.is_available??true;
  $("productDialog").showModal();
 }
-$("productForm").addEventListener("submit",async e=>{e.preventDefault();const f=e.currentTarget,d=new FormData(f);const payload={name:d.get("name").trim(),category_id:Number(d.get("category_id")),price:Number(d.get("price")),description:d.get("description")||"",image_url:d.get("image_url")||"",is_available:f.elements.is_available.checked};const id=d.get("id");const q=id?db.from("products").update(payload).eq("id",id):db.from("products").insert(payload);const {error}=await q;if(error){msg("productMessage","تعذر الحفظ: "+error.message);return;} $("productDialog").close();await loadProducts();});
+async function uploadSingleProductImage(productId,file){
+ if(!file)return null;
+ if(!/^image\/(jpeg|png|webp)$/.test(file.type)||file.size>8*1024*1024)throw new Error("الصورة لازم تكون JPG أو PNG أو WebP وبحد أقصى 8 ميجابايت.");
+ const ext=file.type==="image/jpeg"?"jpg":file.type.split("/")[1];
+ const path=productId+"-"+Date.now()+"-"+Math.random().toString(36).slice(2,7)+"."+ext;
+ const {error:uploadError}=await db.storage.from("products").upload(path,file,{contentType:file.type,upsert:false});
+ if(uploadError)throw uploadError;
+ const {data}=db.storage.from("products").getPublicUrl(path);
+ const {error:updateError}=await db.from("products").update({image_url:data.publicUrl}).eq("id",productId);
+ if(updateError)throw updateError;
+ return data.publicUrl;
+}
+$("productForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const f=e.currentTarget,d=new FormData(f),id=d.get("id"),file=f.elements.product_image.files[0]||null;
+ const payload={name:d.get("name").trim(),category_id:Number(d.get("category_id")),price:Number(d.get("price")),description:d.get("description")||"",is_available:f.elements.is_available.checked};
+ if(file&&(!/^image\/(jpeg|png|webp)$/.test(file.type)||file.size>8*1024*1024)){msg("productMessage","الصورة لازم تكون JPG أو PNG أو WebP وبحد أقصى 8 ميجابايت.");return;}
+ const saveButton=f.querySelector('button[type="submit"],button:not([type])');
+ if(saveButton)saveButton.disabled=true;
+ msg("productMessage","جارٍ حفظ المنتج"+(file?" ورفع الصورة...":"..."));
+ let productId=id;
+ try{
+  if(id){
+   const {error}=await db.from("products").update(payload).eq("id",id);
+   if(error)throw error;
+  }else{
+   const {data,error}=await db.from("products").insert(payload).select("id").single();
+   if(error)throw error;
+   productId=data.id;
+  }
+  if(file)await uploadSingleProductImage(productId,file);
+  $("productDialog").close();
+  await loadProducts();
+ }catch(error){
+  msg("productMessage","تعذر إكمال الحفظ: "+(error.message||"خطأ غير معروف")+(productId&&!id?" — قد يكون المنتج اتسجل بالفعل؛ راجع قائمة المنتجات.":""));
+ }finally{if(saveButton)saveButton.disabled=false;}
+});
 async function deleteProduct(id){if(!confirm("هل تريد حذف المنتج نهائيًا؟"))return;const {error}=await db.from("products").delete().eq("id",id);if(error)alert(error.message);else loadProducts();}
 async function loadSettings(){const {data,error}=await db.from("site_settings").select("*").eq("id",1).single();if(error){msg("settingsMessage",error.message);return;}const f=$("settingsForm");f.elements.whatsapp_number.value=data.whatsapp_number;f.elements.phone_number.value=data.phone_number;}
 $("settingsForm").addEventListener("submit",async e=>{e.preventDefault();const f=new FormData(e.currentTarget);const {error}=await db.from("site_settings").update({whatsapp_number:f.get("whatsapp_number").trim(),phone_number:f.get("phone_number").trim(),updated_at:new Date().toISOString()}).eq("id",1);msg("settingsMessage",error?"تعذر حفظ الإعدادات: "+error.message:"تم حفظ الإعدادات بنجاح.");});
