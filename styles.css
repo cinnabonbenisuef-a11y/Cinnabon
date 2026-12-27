@@ -188,3 +188,47 @@ body:not(.admin-body) .developer-phones a{width:auto;padding:6px 11px;font-size:
   body:not(.admin-body) .developer-card h2{font-size:14px;margin-bottom:7px}
   body:not(.admin-body) .developer-phones a{width:auto;padding:5px 9px;font-size:11px}
 }
+
+
+/* Elegant, understated New Year accent */
+body:not(.admin-body) .newyear{
+  min-height:58px;
+  max-width:760px;
+  margin:0 auto 2px;
+  padding:0 22px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:17px;
+  border-bottom:1px solid #c7a66b55;
+  color:#96764a;
+  opacity:1;
+}
+body:not(.admin-body) .newyear-copy{
+  color:#8b6a3f;
+  font-family:Georgia,"Times New Roman",serif;
+  font-size:12px;
+  font-weight:700;
+  letter-spacing:4px;
+  white-space:nowrap;
+}
+body:not(.admin-body) .newyear-star{
+  color:#c29a58;
+  font-size:13px;
+  line-height:1;
+  text-shadow:0 0 12px #d9bd8055;
+}
+body:not(.admin-body) .newyear-line{
+  display:block;
+  width:clamp(28px,9vw,92px);
+  height:1px;
+  background:linear-gradient(90deg,transparent,#c5a36caa);
+}
+body:not(.admin-body) .newyear-line:last-child{
+  transform:scaleX(-1);
+}
+@media(max-width:700px){
+  body:not(.admin-body) .newyear{min-height:45px;gap:11px;padding:0 10px}
+  body:not(.admin-body) .newyear-copy{font-size:10px;letter-spacing:3px}
+  body:not(.admin-body) .newyear-line{width:clamp(22px,8vw,48px)}
+}
