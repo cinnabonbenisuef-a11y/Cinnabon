@@ -169,3 +169,22 @@ body:not(.admin-body) footer{background:#dff1f6;border-top:1px solid #cde8ef;col
 /* Consistent storefront typography: no externally loaded Cairo font. */
 body:not(.admin-body),body:not(.admin-body) *{font-family:Tahoma,Arial,sans-serif}
 body:not(.admin-body) .developer-phones a{font-family:Arial,Tahoma,sans-serif;direction:ltr;font-variant-numeric:lining-nums}
+
+
+/* Compact developer information card on customer page */
+body:not(.admin-body) .developer-card{
+  width:min(390px,88%);
+  margin:4px auto 16px;
+  padding:12px 14px;
+  border-radius:15px;
+  box-shadow:0 5px 16px #3e83940d;
+}
+body:not(.admin-body) .developer-card .developer-label{font-size:10px;margin-bottom:2px}
+body:not(.admin-body) .developer-card h2{font-size:16px;margin:0 0 8px}
+body:not(.admin-body) .developer-phones{gap:7px}
+body:not(.admin-body) .developer-phones a{width:auto;padding:6px 11px;font-size:12px;border-radius:9px}
+@media(max-width:600px){
+  body:not(.admin-body) .developer-card{width:min(340px,88%);padding:10px 12px;margin:3px auto 14px}
+  body:not(.admin-body) .developer-card h2{font-size:14px;margin-bottom:7px}
+  body:not(.admin-body) .developer-phones a{width:auto;padding:5px 9px;font-size:11px}
+}
