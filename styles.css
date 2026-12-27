@@ -232,3 +232,45 @@ body:not(.admin-body) .newyear-line:last-child{
   body:not(.admin-body) .newyear-copy{font-size:10px;letter-spacing:3px}
   body:not(.admin-body) .newyear-line{width:clamp(22px,8vw,48px)}
 }
+
+
+/* Festive New Year ornaments and gift boxes */
+body:not(.admin-body) .newyear{
+  position:relative;isolation:isolate;min-height:104px;max-width:920px;
+  padding:12px 20px 17px;display:flex;align-items:center;justify-content:center;
+  gap:22px;border:0;overflow:hidden;
+}
+body:not(.admin-body) .newyear:before{
+  content:"";position:absolute;z-index:-1;left:5%;right:5%;top:8px;height:35px;
+  border-top:2px solid #b99a675c;border-radius:50% 50% 0 0;
+}
+body:not(.admin-body) .ny-center{display:flex;align-items:center;justify-content:center;gap:13px;align-self:flex-start;margin-top:17px}
+body:not(.admin-body) .ny-spark{color:#c39b59;font-size:19px;text-shadow:0 0 12px #d7b66a88}
+body:not(.admin-body) .newyear-copy{font-size:13px;letter-spacing:4px;color:#88633b}
+body:not(.admin-body) .ny-hanging{position:absolute;top:0;height:62px;display:flex;align-items:flex-start;gap:13px}
+body:not(.admin-body) .ny-left{left:8%}.ny-right{right:8%}
+body:not(.admin-body) .ny-hanging i{position:relative;width:1px;height:37px;background:#b89b6d99}
+body:not(.admin-body) .ny-hanging i:after{content:"";position:absolute;bottom:-8px;left:-6px;width:13px;height:13px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff9d9,#c99d55 62%,#8e6939);box-shadow:0 2px 5px #72522b33}
+body:not(.admin-body) .ny-hanging b{width:11px;height:11px;margin-top:28px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#8bcbdc 65%,#4d91a5);box-shadow:0 2px 6px #527d8833}
+body:not(.admin-body) .ny-gifts{position:absolute;bottom:7px;display:flex;align-items:flex-end;gap:8px}
+body:not(.admin-body) .ny-gift{position:relative;display:block;width:24px;height:17px;border-radius:2px 2px 3px 3px;background:#b88b4e;box-shadow:0 3px 5px #66482b22}
+body:not(.admin-body) .ny-gift:before{content:"";position:absolute;left:0;right:0;top:-5px;height:5px;border-radius:2px;background:inherit}
+body:not(.admin-body) .ny-gift:after{content:"";position:absolute;left:10px;top:-5px;width:4px;height:22px;background:#f5e5c5}
+body:not(.admin-body) .ny-gift i:before,body:not(.admin-body) .ny-gift i:after{content:"";position:absolute;top:-11px;width:8px;height:7px;border:2px solid #b88b4e;border-radius:8px 8px 2px 8px}
+body:not(.admin-body) .ny-gift i:before{left:5px;transform:rotate(25deg)}
+body:not(.admin-body) .ny-gift i:after{right:5px;transform:scaleX(-1) rotate(25deg)}
+body:not(.admin-body) .gift-blue{width:29px;height:21px;background:#76b9c9}
+body:not(.admin-body) .gift-blue i:before,body:not(.admin-body) .gift-blue i:after{border-color:#76b9c9}
+body:not(.admin-body) .gift-rose{width:21px;height:15px;background:#c88d82}
+body:not(.admin-body) .gift-rose i:before,body:not(.admin-body) .gift-rose i:after{border-color:#c88d82}
+@media(max-width:700px){
+ body:not(.admin-body) .newyear{min-height:91px;padding:8px 8px 16px;gap:8px}
+ body:not(.admin-body) .newyear-copy{font-size:10px;letter-spacing:2.4px}
+ body:not(.admin-body) .ny-center{gap:7px;margin-top:15px}
+ body:not(.admin-body) .ny-spark{font-size:15px}
+ body:not(.admin-body) .ny-left{left:5%}.ny-right{right:5%}
+ body:not(.admin-body) .ny-hanging{gap:9px;height:50px}
+ body:not(.admin-body) .ny-hanging i{height:28px}
+ body:not(.admin-body) .ny-gifts{bottom:5px;gap:6px}
+ body:not(.admin-body) .ny-gift{transform:scale(.85);transform-origin:bottom}
+}
