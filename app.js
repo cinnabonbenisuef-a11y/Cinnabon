@@ -25,7 +25,10 @@ function renderCategories(){
   el("categories").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{state.categoryId=b.dataset.category;renderCategories();renderProducts();}));
 }
 function renderProducts(){
-  const list=state.categoryId==="all"?state.products:state.products.filter(p=>String(p.category_id)===String(state.categoryId));
+  const offersCategory=state.categories.find(c=>String(c.name||"").trim()==="العروض");
+  const list=state.categoryId==="all"
+    ?state.products.filter(p=>!offersCategory||String(p.category_id)!==String(offersCategory.id))
+    :state.products.filter(p=>String(p.category_id)===String(state.categoryId));
   el("emptyState").classList.toggle("hidden",list.length!==0);
   el("products").innerHTML=list.map(p=>'<article class="product-card">'+(p.image_url?'<img loading="lazy" src="'+escapeAttr(p.image_url)+'" alt="'+escapeAttr(p.name)+'">':'<div class="product-placeholder">✧</div>')+'<div class="product-info"><h3>'+escapeHtml(p.name)+'</h3><p>'+escapeHtml(p.description||"")+'</p><div class="price">'+Number(p.price).toLocaleString("ar-EG",{maximumFractionDigits:2})+' جنيه</div></div></article>').join("");
 }
