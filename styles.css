@@ -14,3 +14,6 @@
 
 /* Explicit light-blue background on mobile as well */
 @media(max-width:600px){body{background:#eaf7fb}.hero{background:linear-gradient(180deg,#d6f0f8 0%,#eaf7fb 72%,#eaf7fb 100%)}.container{background:transparent}}
+
+/* Developer contact card */
+.developer-card{width:min(560px,92%);margin:0 auto 22px;padding:22px 18px;text-align:center;background:linear-gradient(135deg,#dff3f9,#f1fafd);border:1px solid #bfe3ed;border-radius:18px;box-shadow:0 8px 24px #4e9db81a}.developer-label{margin:0 0 4px;color:var(--blue-dark);font-size:13px;font-weight:bold}.developer-card h2{margin:0 0 13px;color:var(--brown);font-size:21px}.developer-phones{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}.developer-phones a{display:inline-flex;align-items:center;justify-content:center;padding:9px 15px;border:1px solid #b9dfe9;border-radius:11px;background:#fff;color:var(--brown);font-weight:bold;text-decoration:none;direction:ltr}.developer-phones a:hover{background:#f4fcfe}@media(max-width:600px){.developer-card{width:92%;padding:18px 12px;margin-bottom:18px}.developer-card h2{font-size:19px}.developer-phones{gap:8px}.developer-phones a{width:100%;padding:10px}}
