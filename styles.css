@@ -287,3 +287,9 @@ body:not(.admin-body) .gift-rose i:before,body:not(.admin-body) .gift-rose i:aft
 @media(max-width:600px){.admin-body .category-sort-row{gap:7px;padding:10px 8px}.admin-body .category-sort-row .row-actions{gap:4px;flex-wrap:wrap}.admin-body .category-sort-row .small-btn{padding:6px 8px;font-size:11px}.admin-body .category-drag-handle{flex-basis:26px}}
 
 /* Category playlist ordering deployment sync: 2026-12-28 */
+
+/* Smooth touch drag and edge auto-scroll for category ordering */
+.admin-body .category-drag-handle{touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none}
+.admin-body .category-drag-handle:active{cursor:grabbing}
+.admin-body .category-sort-row.dragging{opacity:.55;transform:scale(.99);box-shadow:0 8px 24px rgba(70,40,20,.12)}
+.admin-body .category-sort-row.drag-over{border:2px dashed #79b9ca;background:#eef9fc}
