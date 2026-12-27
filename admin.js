@@ -25,11 +25,47 @@ let categoryDragId=null,categoryOrderSaving=false;
 function wireCategoryDrag(){
  const host=$("adminCategories");
  host.querySelectorAll("[data-category-row]").forEach(row=>{
-  row.addEventListener("dragstart",e=>{categoryDragId=row.dataset.categoryRow;row.classList.add("dragging");e.dataTransfer.effectAllowed="move";});
-  row.addEventListener("dragend",()=>{categoryDragId=null;host.querySelectorAll(".drag-over,.dragging").forEach(x=>x.classList.remove("drag-over","dragging"));});
-  row.addEventListener("dragover",e=>{e.preventDefault();if(categoryDragId&&categoryDragId!==row.dataset.categoryRow)row.classList.add("drag-over");});
-  row.addEventListener("dragleave",()=>row.classList.remove("drag-over"));
-  row.addEventListener("drop",async e=>{e.preventDefault();row.classList.remove("drag-over");if(!categoryDragId||categoryDragId===row.dataset.categoryRow)return;const from=categories.findIndex(c=>String(c.id)===String(categoryDragId)),to=categories.findIndex(c=>String(c.id)===String(row.dataset.categoryRow));if(from<0||to<0)return;const next=[...categories],moved=next.splice(from,1)[0];next.splice(to,0,moved);await persistCategoryOrder(next);});
+  const handle=row.querySelector(".category-drag-handle");
+  if(!handle)return;
+  handle.setAttribute("role","button");
+  handle.setAttribute("aria-label","اضغط واسحب لترتيب القسم");
+  handle.addEventListener("pointerdown",e=>{
+   if(e.pointerType==="mouse"&&e.button!==0)return;
+   if(categoryOrderSaving)return;
+   e.preventDefault();
+   const draggedId=row.dataset.categoryRow;
+   let targetId=draggedId, moved=false, lastY=e.clientY;
+   handle.setPointerCapture(e.pointerId);
+   row.classList.add("dragging");
+   const onMove=ev=>{
+    ev.preventDefault();
+    lastY=ev.clientY;
+    const edge=90,speed= Math.min(22,Math.max(5,(edge-Math.min(Math.abs(lastY),Math.abs(window.innerHeight-lastY)))/4));
+    if(lastY<edge)window.scrollBy(0,-speed);
+    else if(lastY>window.innerHeight-edge)window.scrollBy(0,speed);
+    const hit=document.elementFromPoint(ev.clientX,ev.clientY);
+    const target=hit?.closest("[data-category-row]");
+    host.querySelectorAll(".drag-over").forEach(x=>x.classList.remove("drag-over"));
+    if(target&&target!==row){targetId=target.dataset.categoryRow;target.classList.add("drag-over");moved=true;}
+   };
+   const finish=async()=>{
+    handle.removeEventListener("pointermove",onMove);
+    handle.removeEventListener("pointerup",onUp);
+    handle.removeEventListener("pointercancel",onCancel);
+    host.querySelectorAll(".drag-over,.dragging").forEach(x=>x.classList.remove("drag-over","dragging"));
+    if(!moved||targetId===draggedId)return;
+    const from=categories.findIndex(c=>String(c.id)===String(draggedId));
+    const to=categories.findIndex(c=>String(c.id)===String(targetId));
+    if(from<0||to<0)return;
+    const next=[...categories],item=next.splice(from,1)[0];next.splice(to,0,item);
+    await persistCategoryOrder(next);
+   };
+   const onUp=()=>finish();
+   const onCancel=()=>finish();
+   handle.addEventListener("pointermove",onMove);
+   handle.addEventListener("pointerup",onUp,{once:true});
+   handle.addEventListener("pointercancel",onCancel,{once:true});
+  });
  });
 }
 async function moveCategory(id,delta){const from=categories.findIndex(c=>String(c.id)===String(id)),to=from+delta;if(from<0||to<0||to>=categories.length||categoryOrderSaving)return;const next=[...categories],moved=next.splice(from,1)[0];next.splice(to,0,moved);await persistCategoryOrder(next);}
