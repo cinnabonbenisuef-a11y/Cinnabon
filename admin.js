@@ -13,12 +13,36 @@ $("logoutBtn").addEventListener("click",async()=>{await db.auth.signOut();locati
 document.querySelectorAll(".tab[data-tab]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".tab[data-tab]").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".tab-panel").forEach(x=>x.classList.toggle("hidden",x.id!==b.dataset.tab));}));
 async function loadCategories(){
  const {data,error}=await db.from("categories").select("*").order("sort_order");if(error){console.error(error);return;}categories=data||[];
- $("adminCategories").innerHTML=categories.map(c=>'<div class="admin-row"><strong>'+esc(c.name)+'</strong><div class="row-actions"><button class="small-btn" data-edit-cat="'+c.id+'">تعديل</button><button class="small-btn danger" data-del-cat="'+c.id+'">حذف</button></div></div>').join("");
+ $("adminCategories").innerHTML=categories.map((c,i)=>'<div class="admin-row category-sort-row" draggable="true" data-category-row="'+c.id+'"><span class="category-drag-handle" title="اسحب لترتيب القسم">☷</span><strong>'+esc(c.name)+'</strong><div class="row-actions"><button class="small-btn" data-move-cat="-1" data-id="'+c.id+'" aria-label="تحريك لأعلى" '+(i===0?'disabled':'')+'>↑</button><button class="small-btn" data-move-cat="1" data-id="'+c.id+'" aria-label="تحريك لأسفل" '+(i===categories.length-1?'disabled':'')+'>↓</button><button class="small-btn" data-edit-cat="'+c.id+'">تعديل</button><button class="small-btn danger" data-del-cat="'+c.id+'">حذف</button></div></div>').join("");
  $("productCategory").innerHTML=categories.map(c=>'<option value="'+c.id+'">'+esc(c.name)+'</option>').join("");
  $("adminCategories").querySelectorAll("[data-edit-cat]").forEach(b=>b.onclick=()=>editCategory(b.dataset.editCat));
  $("adminCategories").querySelectorAll("[data-del-cat]").forEach(b=>b.onclick=()=>deleteCategory(b.dataset.delCat));
+ $("adminCategories").querySelectorAll("[data-move-cat]").forEach(b=>b.onclick=()=>moveCategory(b.dataset.id,Number(b.dataset.moveCat)));
+ wireCategoryDrag();
 }
 $("categoryForm").addEventListener("submit",async e=>{e.preventDefault();const name=new FormData(e.currentTarget).get("name").trim();const {error}=await db.from("categories").insert({name});if(error){alert(error.message);return;}e.currentTarget.reset();await loadCategories();});
+let categoryDragId=null,categoryOrderSaving=false;
+function wireCategoryDrag(){
+ const host=$("adminCategories");
+ host.querySelectorAll("[data-category-row]").forEach(row=>{
+  row.addEventListener("dragstart",e=>{categoryDragId=row.dataset.categoryRow;row.classList.add("dragging");e.dataTransfer.effectAllowed="move";});
+  row.addEventListener("dragend",()=>{categoryDragId=null;host.querySelectorAll(".drag-over,.dragging").forEach(x=>x.classList.remove("drag-over","dragging"));});
+  row.addEventListener("dragover",e=>{e.preventDefault();if(categoryDragId&&categoryDragId!==row.dataset.categoryRow)row.classList.add("drag-over");});
+  row.addEventListener("dragleave",()=>row.classList.remove("drag-over"));
+  row.addEventListener("drop",async e=>{e.preventDefault();row.classList.remove("drag-over");if(!categoryDragId||categoryDragId===row.dataset.categoryRow)return;const from=categories.findIndex(c=>String(c.id)===String(categoryDragId)),to=categories.findIndex(c=>String(c.id)===String(row.dataset.categoryRow));if(from<0||to<0)return;const next=[...categories],moved=next.splice(from,1)[0];next.splice(to,0,moved);await persistCategoryOrder(next);});
+ });
+}
+async function moveCategory(id,delta){const from=categories.findIndex(c=>String(c.id)===String(id)),to=from+delta;if(from<0||to<0||to>=categories.length||categoryOrderSaving)return;const next=[...categories],moved=next.splice(from,1)[0];next.splice(to,0,moved);await persistCategoryOrder(next);}
+async function persistCategoryOrder(next){
+ if(categoryOrderSaving)return;categoryOrderSaving=true;
+ $("adminCategories").classList.add("saving-order");
+ try{
+  for(let i=0;i<next.length;i++){const {error}=await db.from("categories").update({sort_order:(i+1)*10}).eq("id",next[i].id);if(error)throw error;}
+  categories=next.map((c,i)=>({...c,sort_order:(i+1)*10}));
+  await loadCategories();
+ }catch(error){alert("تعذر حفظ ترتيب الأقسام: "+(error.message||"خطأ غير معروف"));await loadCategories();}
+ finally{categoryOrderSaving=false;$("adminCategories").classList.remove("saving-order");}
+}
 async function editCategory(id){const c=categories.find(x=>String(x.id)===String(id));const name=prompt("تعديل اسم القسم:",c?.name||"");if(name===null||!name.trim())return;const {error}=await db.from("categories").update({name:name.trim()}).eq("id",id);if(error)alert(error.message);else loadCategories();}
 async function deleteCategory(id){if(!confirm("حذف هذا القسم؟ المنتجات المرتبطة به ستظل موجودة بدون قسم."))return;const {error}=await db.from("categories").delete().eq("id",id);if(error)alert(error.message);else{await loadCategories();await loadProducts();}}
 async function loadProducts(){
