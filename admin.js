@@ -34,37 +34,38 @@ function wireCategoryDrag(){
    if(categoryOrderSaving)return;
    e.preventDefault();
    const draggedId=row.dataset.categoryRow;
-   let targetId=draggedId, moved=false, previousY=e.clientY;
+   let targetId=draggedId,moved=false,scrollFrame=0,scrollDirection=0;
    handle.setPointerCapture(e.pointerId);
    row.classList.add("dragging");
+   const stopAutoScroll=()=>{if(scrollFrame)cancelAnimationFrame(scrollFrame);scrollFrame=0;scrollDirection=0;};
+   const autoScroll=()=>{if(!scrollDirection)return;window.scrollBy(0,scrollDirection*12);scrollFrame=requestAnimationFrame(autoScroll);};
    const onMove=ev=>{
     ev.preventDefault();
-    const deltaY=ev.clientY-previousY;
-    previousY=ev.clientY;
-    // Keep the page moving with the user's hand from the very first vertical drag.
-    if(Math.abs(deltaY)>0.5)window.scrollBy(0,deltaY*1.15);
+    const y=ev.clientY,h=window.innerHeight;
+    // Auto-scroll starts once the finger enters the middle 10% band near either half of the screen.
+    const nextDirection=y>h*.55?1:y<h*.45?-1:0;
+    if(nextDirection!==scrollDirection){stopAutoScroll();scrollDirection=nextDirection;if(scrollDirection)scrollFrame=requestAnimationFrame(autoScroll);}
     const hit=document.elementFromPoint(ev.clientX,ev.clientY);
     const target=hit?.closest("[data-category-row]");
     host.querySelectorAll(".drag-over").forEach(x=>x.classList.remove("drag-over"));
     if(target&&target!==row){targetId=target.dataset.categoryRow;target.classList.add("drag-over");moved=true;}
    };
    const finish=async()=>{
-    handle.removeEventListener("pointermove",onMove);
-    handle.removeEventListener("pointerup",onUp);
-    handle.removeEventListener("pointercancel",onCancel);
+    stopAutoScroll();
+    document.removeEventListener("pointermove",onMove);
+    document.removeEventListener("pointerup",onUp);
+    document.removeEventListener("pointercancel",onCancel);
     host.querySelectorAll(".drag-over,.dragging").forEach(x=>x.classList.remove("drag-over","dragging"));
     if(!moved||targetId===draggedId)return;
-    const from=categories.findIndex(c=>String(c.id)===String(draggedId));
-    const to=categories.findIndex(c=>String(c.id)===String(targetId));
+    const from=categories.findIndex(c=>String(c.id)===String(draggedId)),to=categories.findIndex(c=>String(c.id)===String(targetId));
     if(from<0||to<0)return;
     const next=[...categories],item=next.splice(from,1)[0];next.splice(to,0,item);
     await persistCategoryOrder(next);
    };
-   const onUp=()=>finish();
-   const onCancel=()=>finish();
-   handle.addEventListener("pointermove",onMove);
-   handle.addEventListener("pointerup",onUp,{once:true});
-   handle.addEventListener("pointercancel",onCancel,{once:true});
+   const onUp=()=>finish(),onCancel=()=>finish();
+   document.addEventListener("pointermove",onMove,{passive:false});
+   document.addEventListener("pointerup",onUp,{once:true});
+   document.addEventListener("pointercancel",onCancel,{once:true});
   });
  });
 }
