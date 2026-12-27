@@ -1,10 +1,11 @@
 const db=window.cinnabonSupabase, $=id=>document.getElementById(id);
+const ADMIN_EMAIL="owner@cinnabon.internal";
 let currentUser=null,categories=[],products=[];
 const msg=(id,text)=>$(id).textContent=text;
-$("loginForm").addEventListener("submit",async e=>{e.preventDefault();msg("loginMessage","جارٍ التحقق...");const f=new FormData(e.currentTarget);const {data,error}=await db.auth.signInWithPassword({email:f.get("email"),password:f.get("password")});if(error){msg("loginMessage","تعذر تسجيل الدخول: "+error.message);return;}currentUser=data.user;await enterDashboard();});
+$("loginForm").addEventListener("submit",async e=>{e.preventDefault();msg("loginMessage","جارٍ التحقق...");const password=new FormData(e.currentTarget).get("password");const {data,error}=await db.auth.signInWithPassword({email:ADMIN_EMAIL,password});if(error){msg("loginMessage","كلمة المرور غير صحيحة أو لم يتم تفعيل حساب الإدارة بعد.");return;}currentUser=data.user;await enterDashboard();});
 async function enterDashboard(){
  const {data:member,error}=await db.from("admins").select("user_id").eq("user_id",currentUser.id).maybeSingle();
- if(error||!member){await db.auth.signOut();currentUser=null;msg("loginMessage","هذا الحساب غير مُفعّل كمدير للموقع.");return;}
+ if(error||!member){await db.auth.signOut();currentUser=null;msg("loginMessage","حساب الإدارة غير مفعّل. راجع إعداد الحساب الأول مرة في Supabase.");return;}
  $("loginPanel").classList.add("hidden");$("dashboard").classList.remove("hidden");await Promise.all([loadProducts(),loadCategories(),loadSettings()]);
 }
 async function checkSession(){const {data}=await db.auth.getSession();if(data.session){currentUser=data.session.user;await enterDashboard();}}
@@ -38,5 +39,6 @@ $("productForm").addEventListener("submit",async e=>{e.preventDefault();const f=
 async function deleteProduct(id){if(!confirm("هل تريد حذف المنتج نهائيًا؟"))return;const {error}=await db.from("products").delete().eq("id",id);if(error)alert(error.message);else loadProducts();}
 async function loadSettings(){const {data,error}=await db.from("site_settings").select("*").eq("id",1).single();if(error){msg("settingsMessage",error.message);return;}const f=$("settingsForm");f.elements.whatsapp_number.value=data.whatsapp_number;f.elements.phone_number.value=data.phone_number;}
 $("settingsForm").addEventListener("submit",async e=>{e.preventDefault();const f=new FormData(e.currentTarget);const {error}=await db.from("site_settings").update({whatsapp_number:f.get("whatsapp_number").trim(),phone_number:f.get("phone_number").trim(),updated_at:new Date().toISOString()}).eq("id",1);msg("settingsMessage",error?"تعذر حفظ الإعدادات: "+error.message:"تم حفظ الإعدادات بنجاح.");});
+$("changePasswordForm").addEventListener("submit",async e=>{e.preventDefault();const f=e.currentTarget,old=f.elements.current_password.value,next=f.elements.new_password.value,confirmPassword=f.elements.confirm_password.value;const {data,error}=await db.auth.getUser();if(error||!data.user){msg("passwordMessage","انتهت الجلسة. سجّل الدخول مرة أخرى.");return;}if(next.length<6){msg("passwordMessage","كلمة المرور الجديدة يجب ألا تقل عن 6 أحرف.");return;}if(next!==confirmPassword){msg("passwordMessage","تأكيد كلمة المرور غير مطابق.");return;}const {error:verifyError}=await db.auth.signInWithPassword({email:ADMIN_EMAIL,password:old});if(verifyError){msg("passwordMessage","كلمة المرور الحالية غير صحيحة.");return;}const {error:updateError}=await db.auth.updateUser({password:next});msg("passwordMessage",updateError?"تعذر تغيير كلمة المرور: "+updateError.message:"تم تغيير كلمة المرور بنجاح.");if(!updateError)f.reset();});
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 checkSession();
