@@ -274,3 +274,14 @@ body:not(.admin-body) .gift-rose i:before,body:not(.admin-body) .gift-rose i:aft
  body:not(.admin-body) .ny-gifts{bottom:5px;gap:6px}
  body:not(.admin-body) .ny-gift{transform:scale(.85);transform-origin:bottom}
 }
+
+
+/* Playlist-style category ordering in admin */
+.admin-body .category-sort-row{display:flex;align-items:center;gap:12px;transition:background .18s,border-color .18s,opacity .18s}
+.admin-body .category-sort-row>strong{flex:1;min-width:0}
+.admin-body .category-drag-handle{flex:0 0 30px;height:34px;display:grid;place-items:center;border:1px solid #e6d9d1;border-radius:9px;color:#987b6c;background:#fff8f3;font-size:21px;cursor:grab;user-select:none}
+.admin-body .category-sort-row.dragging{opacity:.45}
+.admin-body .category-sort-row.drag-over{border:1px dashed #79b9ca;background:#eef9fc}
+.admin-body #adminCategories.saving-order{opacity:.65;pointer-events:none}
+.admin-body .category-sort-row .small-btn:disabled{opacity:.3;cursor:not-allowed}
+@media(max-width:600px){.admin-body .category-sort-row{gap:7px;padding:10px 8px}.admin-body .category-sort-row .row-actions{gap:4px;flex-wrap:wrap}.admin-body .category-sort-row .small-btn{padding:6px 8px;font-size:11px}.admin-body .category-drag-handle{flex-basis:26px}}
