@@ -70,7 +70,7 @@ $("productForm").addEventListener("submit",async e=>{
   }else{
    const {data,error}=await db.from("products").insert(payload).select("id").single();
    if(error)throw error;
-   productId=data.id;
+   productId=data.id;f.elements.id.value=productId;
   }
   if(file)await uploadSingleProductImage(productId,file);
   $("productDialog").close();
