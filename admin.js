@@ -30,7 +30,12 @@ async function loadProducts(){
 $("addProductBtn").onclick=()=>openProduct(null);$("closeDialog").onclick=()=>$("productDialog").close();
 function openProduct(id){
  if(!categories.length){alert("أضف قسمًا أولًا.");return;}
- const p=products.find(x=>String(x.id)===String(id));const f=$("productForm");f.reset();f.elements.id.value=p?.id||"";
+ const p=products.find(x=>String(x.id)===String(id));const f=$("productForm");f.reset();
+ // Clear any previous save/error status whenever a fresh add/edit dialog is opened.
+ msg("productMessage","");
+ const saveButton=f.querySelector('button[type="submit"],button:not([type])');
+ if(saveButton){saveButton.disabled=false;saveButton.textContent="حفظ المنتج";}
+ f.elements.id.value=p?.id||"";
  $("productDialogTitle").textContent=p?"تعديل منتج":"إضافة منتج";
  f.elements.name.value=p?.name||"";f.elements.category_id.value=p?.category_id||categories[0].id;f.elements.price.value=p?.price??"";f.elements.description.value=p?.description||"";f.elements.product_image.value="";f.elements.is_available.checked=p?.is_available??true;$("productImagePreview").innerHTML=p?.image_url?'<img src="'+esc(p.image_url)+'" alt="الصورة الحالية" style="max-width:150px;max-height:120px;object-fit:contain;border-radius:10px">':"";
  $("productDialog").showModal();
@@ -60,7 +65,7 @@ $("productForm").addEventListener("submit",async e=>{
  const payload={name:d.get("name").trim(),category_id:Number(d.get("category_id")),price:Number(d.get("price")),description:d.get("description")||"",is_available:f.elements.is_available.checked};
  if(file&&(!/^image\/(jpeg|png|webp|gif)$/.test(file.type)||file.size>5*1024*1024)){msg("productMessage","الصورة لازم تكون JPG أو PNG أو WebP أو GIF وبحد أقصى 5 ميجابايت.");return;}
  const saveButton=f.querySelector('button[type="submit"],button:not([type])');
- if(saveButton)saveButton.disabled=true;
+ if(saveButton){saveButton.disabled=true;saveButton.textContent="جارٍ الحفظ...";}
  msg("productMessage","جارٍ حفظ المنتج"+(file?" ورفع الصورة...":"..."));
  let productId=id;
  try{
@@ -81,12 +86,11 @@ $("productForm").addEventListener("submit",async e=>{
    try{const body=await error.context.json();detail=body.error||body.message||body.details||detail;}catch(_){}
   }
   msg("productMessage","تعذر إكمال الحفظ: "+detail+(productId&&!id?" — المنتج محفوظ بالفعل؛ راجع قائمة المنتجات.":""));
- }finally{if(saveButton)saveButton.disabled=false;}
+ }finally{if(saveButton){saveButton.disabled=false;saveButton.textContent="حفظ المنتج";}}
 });
 async function deleteProduct(id){if(!confirm("هل تريد حذف المنتج نهائيًا؟"))return;const {error}=await db.from("products").delete().eq("id",id);if(error)alert(error.message);else loadProducts();}
 async function loadSettings(){const {data,error}=await db.from("site_settings").select("*").eq("id",1).single();if(error){msg("settingsMessage",error.message);return;}const f=$("settingsForm");f.elements.whatsapp_number.value=data.whatsapp_number;f.elements.phone_number.value=data.phone_number;}
 $("settingsForm").addEventListener("submit",async e=>{e.preventDefault();const f=new FormData(e.currentTarget);const {error}=await db.from("site_settings").update({whatsapp_number:f.get("whatsapp_number").trim(),phone_number:f.get("phone_number").trim(),updated_at:new Date().toISOString()}).eq("id",1);msg("settingsMessage",error?"تعذر حفظ الإعدادات: "+error.message:"تم حفظ الإعدادات بنجاح.");});
 $("changePasswordForm").addEventListener("submit",async e=>{e.preventDefault();const f=e.currentTarget,old=f.elements.current_password.value,next=f.elements.new_password.value,confirmPassword=f.elements.confirm_password.value;const {data,error}=await db.auth.getUser();if(error||!data.user){msg("passwordMessage","انتهت الجلسة. سجّل الدخول مرة أخرى.");return;}if(next.length<6){msg("passwordMessage","كلمة المرور الجديدة يجب ألا تقل عن 6 أحرف.");return;}if(next!==confirmPassword){msg("passwordMessage","تأكيد كلمة المرور غير مطابق.");return;}const {error:verifyError}=await db.auth.signInWithPassword({email:ADMIN_EMAIL,password:old});if(verifyError){msg("passwordMessage","كلمة المرور الحالية غير صحيحة.");return;}const {error:updateError}=await db.auth.updateUser({password:next});msg("passwordMessage",updateError?"تعذر تغيير كلمة المرور: "+updateError.message:"تم تغيير كلمة المرور بنجاح.");if(!updateError)f.reset();});
-
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 checkSession();
