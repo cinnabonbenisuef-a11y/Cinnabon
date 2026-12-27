@@ -285,3 +285,5 @@ body:not(.admin-body) .gift-rose i:before,body:not(.admin-body) .gift-rose i:aft
 .admin-body #adminCategories.saving-order{opacity:.65;pointer-events:none}
 .admin-body .category-sort-row .small-btn:disabled{opacity:.3;cursor:not-allowed}
 @media(max-width:600px){.admin-body .category-sort-row{gap:7px;padding:10px 8px}.admin-body .category-sort-row .row-actions{gap:4px;flex-wrap:wrap}.admin-body .category-sort-row .small-btn{padding:6px 8px;font-size:11px}.admin-body .category-drag-handle{flex-basis:26px}}
+
+/* Category playlist ordering deployment sync: 2026-12-28 */
