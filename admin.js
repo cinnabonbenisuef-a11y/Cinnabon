@@ -76,7 +76,11 @@ $("productForm").addEventListener("submit",async e=>{
   $("productDialog").close();
   await loadProducts();
  }catch(error){
-  msg("productMessage","تعذر إكمال الحفظ: "+(error.message||"خطأ غير معروف")+(productId&&!id?" — قد يكون المنتج اتسجل بالفعل؛ راجع قائمة المنتجات.":""));
+  let detail=error.message||"خطأ غير معروف";
+  if(error.context&&typeof error.context.json==="function"){
+   try{const body=await error.context.json();detail=body.error||body.message||body.details||detail;}catch(_){}
+  }
+  msg("productMessage","تعذر إكمال الحفظ: "+detail+(productId&&!id?" — المنتج محفوظ بالفعل؛ راجع قائمة المنتجات.":""));
  }finally{if(saveButton)saveButton.disabled=false;}
 });
 async function deleteProduct(id){if(!confirm("هل تريد حذف المنتج نهائيًا؟"))return;const {error}=await db.from("products").delete().eq("id",id);if(error)alert(error.message);else loadProducts();}
