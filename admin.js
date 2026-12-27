@@ -34,15 +34,15 @@ function wireCategoryDrag(){
    if(categoryOrderSaving)return;
    e.preventDefault();
    const draggedId=row.dataset.categoryRow;
-   let targetId=draggedId, moved=false, lastY=e.clientY;
+   let targetId=draggedId, moved=false, previousY=e.clientY;
    handle.setPointerCapture(e.pointerId);
    row.classList.add("dragging");
    const onMove=ev=>{
     ev.preventDefault();
-    lastY=ev.clientY;
-    const edge=90,speed= Math.min(22,Math.max(5,(edge-Math.min(Math.abs(lastY),Math.abs(window.innerHeight-lastY)))/4));
-    if(lastY<edge)window.scrollBy(0,-speed);
-    else if(lastY>window.innerHeight-edge)window.scrollBy(0,speed);
+    const deltaY=ev.clientY-previousY;
+    previousY=ev.clientY;
+    // Keep the page moving with the user's hand from the very first vertical drag.
+    if(Math.abs(deltaY)>0.5)window.scrollBy(0,deltaY*1.15);
     const hit=document.elementFromPoint(ev.clientX,ev.clientY);
     const target=hit?.closest("[data-category-row]");
     host.querySelectorAll(".drag-over").forEach(x=>x.classList.remove("drag-over"));
