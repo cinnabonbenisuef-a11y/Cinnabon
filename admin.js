@@ -40,5 +40,61 @@ async function deleteProduct(id){if(!confirm("هل تريد حذف المنتج 
 async function loadSettings(){const {data,error}=await db.from("site_settings").select("*").eq("id",1).single();if(error){msg("settingsMessage",error.message);return;}const f=$("settingsForm");f.elements.whatsapp_number.value=data.whatsapp_number;f.elements.phone_number.value=data.phone_number;}
 $("settingsForm").addEventListener("submit",async e=>{e.preventDefault();const f=new FormData(e.currentTarget);const {error}=await db.from("site_settings").update({whatsapp_number:f.get("whatsapp_number").trim(),phone_number:f.get("phone_number").trim(),updated_at:new Date().toISOString()}).eq("id",1);msg("settingsMessage",error?"تعذر حفظ الإعدادات: "+error.message:"تم حفظ الإعدادات بنجاح.");});
 $("changePasswordForm").addEventListener("submit",async e=>{e.preventDefault();const f=e.currentTarget,old=f.elements.current_password.value,next=f.elements.new_password.value,confirmPassword=f.elements.confirm_password.value;const {data,error}=await db.auth.getUser();if(error||!data.user){msg("passwordMessage","انتهت الجلسة. سجّل الدخول مرة أخرى.");return;}if(next.length<6){msg("passwordMessage","كلمة المرور الجديدة يجب ألا تقل عن 6 أحرف.");return;}if(next!==confirmPassword){msg("passwordMessage","تأكيد كلمة المرور غير مطابق.");return;}const {error:verifyError}=await db.auth.signInWithPassword({email:ADMIN_EMAIL,password:old});if(verifyError){msg("passwordMessage","كلمة المرور الحالية غير صحيحة.");return;}const {error:updateError}=await db.auth.updateUser({password:next});msg("passwordMessage",updateError?"تعذر تغيير كلمة المرور: "+updateError.message:"تم تغيير كلمة المرور بنجاح.");if(!updateError)f.reset();});
+
+$("uploadProductImagesBtn").addEventListener("click", async () => {
+  const input = $("productImagesInput");
+  const files = Array.from(input.files || []);
+  const status = $("imageUploadMessage");
+  const results = $("imageUploadResults");
+  if (!files.length) { status.textContent = "اختار الصور الأول."; return; }
+  const { data: authData } = await db.auth.getUser();
+  if (!authData?.user || authData.user.id !== "1738a336-1791-49e3-a9e9-0aac79bdc6f8") {
+    status.textContent = "لازم تسجل الدخول بحساب إدارة Cinnabon الأساسي.";
+    return;
+  }
+  $("uploadProductImagesBtn").disabled = true;
+  let done = 0, failed = 0;
+  results.innerHTML = "";
+  for (const file of files) {
+    const match = file.name.match(/^(\d+)\.(jpe?g|png|webp)$/i);
+    if (!match) {
+      failed++;
+      results.insertAdjacentHTML("beforeend", '<div class="admin-row">تخطي ' + esc(file.name) + ' — اسم الملف لازم يكون رقم المنتج مع الامتداد.</div>');
+      continue;
+    }
+    const product = products.find(p => String(p.id) === match[1]);
+    if (!product) {
+      failed++;
+      results.insertAdjacentHTML("beforeend", '<div class="admin-row">المنتج رقم ' + esc(match[1]) + ' غير موجود.</div>');
+      continue;
+    }
+    if (!/^image\/(jpeg|png|webp)$/.test(file.type) || file.size > 8 * 1024 * 1024) {
+      failed++;
+      results.insertAdjacentHTML("beforeend", '<div class="admin-row">' + esc(product.name) + ' — الصورة لازم تكون JPG أو PNG أو WebP وبحد أقصى 8 ميجابايت.</div>');
+      continue;
+    }
+    const ext = match[2].toLowerCase().replace("jpeg", "jpg");
+    const path = match[1] + "-" + Date.now() + "-" + Math.random().toString(36).slice(2, 7) + "." + ext;
+    const { error: uploadError } = await db.storage.from("products").upload(path, file, { contentType: file.type, upsert: false });
+    if (uploadError) {
+      failed++;
+      results.insertAdjacentHTML("beforeend", '<div class="admin-row">' + esc(product.name) + ' — فشل رفع الملف: ' + esc(uploadError.message) + '</div>');
+      continue;
+    }
+    const { data: publicData } = db.storage.from("products").getPublicUrl(path);
+    const { error: updateError } = await db.from("products").update({ image_url: publicData.publicUrl }).eq("id", product.id);
+    if (updateError) {
+      failed++;
+      results.insertAdjacentHTML("beforeend", '<div class="admin-row">' + esc(product.name) + ' — الصورة اترفعت لكن ربطها فشل: ' + esc(updateError.message) + '</div>');
+      continue;
+    }
+    done++;
+    results.insertAdjacentHTML("beforeend", '<div class="admin-row">تم رفع وربط صورة: ' + esc(product.name) + '</div>');
+  }
+  status.textContent = "انتهى الرفع: " + done + " ناجح، " + failed + " لم يكتمل.";
+  $("uploadProductImagesBtn").disabled = false;
+  await loadProducts();
+});
+
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 checkSession();
