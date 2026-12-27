@@ -8,3 +8,6 @@
   .brand-logo{width:min(185px,54vw);max-height:145px}
   .brand p{font-size:13px;padding:4px 13px}
 }
+/* Keep every category visible on desktop; retain horizontal scrolling on phones. */
+.category-list{display:flex;flex-wrap:wrap;justify-content:center;overflow:visible;max-width:100%;min-width:0;padding-inline:8px}
+@media(max-width:600px){.category-list{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;max-width:100%;padding-inline:2px}}
