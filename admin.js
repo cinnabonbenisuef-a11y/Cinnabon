@@ -20,7 +20,7 @@ async function loadCategories(){
  $("adminCategories").querySelectorAll("[data-move-cat]").forEach(b=>b.onclick=()=>moveCategory(b.dataset.id,Number(b.dataset.moveCat)));
  wireCategoryDrag();
 }
-$("categoryForm").addEventListener("submit",async e=>{e.preventDefault();const name=new FormData(e.currentTarget).get("name").trim();const {error}=await db.from("categories").insert({name});if(error){alert(error.message);return;}e.currentTarget.reset();await loadCategories();});
+$("categoryForm").addEventListener("submit",async e=>{e.preventDefault();const name=new FormData(e.currentTarget).get("name").trim();const {error}=await db.from("categories").insert({name,sort_order:categories.length?Math.max(...categories.map(c=>Number(c.sort_order)||0))+10:10});if(error){alert(error.message);return;}e.currentTarget.reset();await loadCategories();});
 let categoryDragId=null,categoryOrderSaving=false;
 function wireCategoryDrag(){
  const host=$("adminCategories");
