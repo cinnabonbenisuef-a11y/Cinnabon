@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#79c8df"><meta name="description" content="تصفح منتجات Cinnabon">
+<title>Cinnabon | منتجاتنا</title><link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="hero">
+  <div class="newyear" aria-label="زينة رأس السنة"><span>✦</span><span>🎄</span><span>❄</span><span>✨</span><span>🎁</span><span>❄</span><span>✦</span></div>
+  <div class="brand"><div class="logo-placeholder">CINNABON</div><p>طعم يخلّي يومك أحلى</p></div>
+  <div class="contact-actions">
+    <a id="whatsappLink" class="btn btn-brown" href="#" target="_blank" rel="noopener"><span>◉</span> تواصل عبر واتساب</a>
+    <a id="phoneLink" class="btn btn-blue" href="#"><span>☎</span> اتصال هاتفي</a>
+  </div>
+</header>
+<main class="container">
+  <section class="intro"><p class="eyebrow">اكتشف تشكيلتنا</p><h1>منتجاتنا</h1><p>اختار من تشكيلتنا وشوف كل التفاصيل.</p></section>
+  <nav id="categories" class="category-list" aria-label="أقسام المنتجات"></nav>
+  <section id="products" class="product-grid" aria-live="polite"><div class="loading">جاري تحميل المنتجات...</div></section>
+  <p id="emptyState" class="empty hidden">لا توجد منتجات في هذا القسم حاليًا.</p>
+</main>
+<footer>© <span id="year"></span> Cinnabon</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script src="app.js"></script>
+</body></html>
