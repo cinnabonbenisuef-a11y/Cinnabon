@@ -15,6 +15,10 @@ async function loadCategories(){
  const {data,error}=await db.from("categories").select("*").order("sort_order");if(error){console.error(error);return;}categories=data||[];
  $("adminCategories").innerHTML=categories.map((c,i)=>'<div class="admin-row category-sort-row" draggable="true" data-category-row="'+c.id+'"><span class="category-drag-handle" title="اسحب لترتيب القسم">☷</span><strong>'+esc(c.name)+'</strong><div class="row-actions"><button class="small-btn" data-move-cat="-1" data-id="'+c.id+'" aria-label="تحريك لأعلى" '+(i===0?'disabled':'')+'>↑</button><button class="small-btn" data-move-cat="1" data-id="'+c.id+'" aria-label="تحريك لأسفل" '+(i===categories.length-1?'disabled':'')+'>↓</button><button class="small-btn" data-edit-cat="'+c.id+'">تعديل</button><button class="small-btn danger" data-del-cat="'+c.id+'">حذف</button></div></div>').join("");
  $("productCategory").innerHTML=categories.map(c=>'<option value="'+c.id+'">'+esc(c.name)+'</option>').join("");
+ const selectedFilter=$("productCategoryFilter").value;
+ $("productCategoryFilter").innerHTML='<option value="">كل الأقسام</option>'+categories.map(c=>'<option value="'+c.id+'">'+esc(c.name)+'</option>').join("");
+ if(categories.some(c=>String(c.id)===String(selectedFilter)))$("productCategoryFilter").value=selectedFilter;
+ if(typeof renderAdminProducts==="function")renderAdminProducts();
  $("adminCategories").querySelectorAll("[data-edit-cat]").forEach(b=>b.onclick=()=>editCategory(b.dataset.editCat));
  $("adminCategories").querySelectorAll("[data-del-cat]").forEach(b=>b.onclick=()=>deleteCategory(b.dataset.delCat));
  $("adminCategories").querySelectorAll("[data-move-cat]").forEach(b=>b.onclick=()=>moveCategory(b.dataset.id,Number(b.dataset.moveCat)));
@@ -83,11 +87,20 @@ async function persistCategoryOrder(next){
 async function editCategory(id){const c=categories.find(x=>String(x.id)===String(id));const name=prompt("تعديل اسم القسم:",c?.name||"");if(name===null||!name.trim())return;const {error}=await db.from("categories").update({name:name.trim()}).eq("id",id);if(error)alert(error.message);else loadCategories();}
 async function deleteCategory(id){if(!confirm("حذف هذا القسم؟ المنتجات المرتبطة به ستظل موجودة بدون قسم."))return;const {error}=await db.from("categories").delete().eq("id",id);if(error)alert(error.message);else{await loadCategories();await loadProducts();}}
 async function loadProducts(){
- const {data,error}=await db.from("products").select("*,categories(name)").order("created_at",{ascending:false});if(error){console.error(error);return;}products=data||[];
- $("adminProducts").innerHTML=products.map(p=>'<div class="admin-row"><div><strong>'+esc(p.name)+'</strong><small>'+esc(p.categories?.name||"بدون قسم")+' · '+Number(p.price).toLocaleString("ar-EG")+' جنيه · '+(p.is_available?"ظاهر":"مخفي")+'</small></div><div class="row-actions"><button class="small-btn" data-edit-product="'+p.id+'">تعديل</button><button class="small-btn danger" data-del-product="'+p.id+'">حذف</button></div></div>').join("");
+ const {data,error}=await db.from("products").select("*,categories(name)").order("created_at",{ascending:false});if(error){console.error(error);return;}products=data||[];renderAdminProducts();
+}
+function renderAdminProducts(){
+ const query=($("productSearch")?.value||"").trim().toLocaleLowerCase("ar");
+ const categoryId=$("productCategoryFilter")?.value||"";
+ const filtered=products.filter(p=>(!query||String(p.name||"").toLocaleLowerCase("ar").includes(query))&&(!categoryId||String(p.category_id)===String(categoryId)));
+ $("adminProducts").innerHTML=filtered.length?filtered.map(p=>'<div class="admin-row"><div><strong>'+esc(p.name)+'</strong><small>'+esc(p.categories?.name||"بدون قسم")+' · '+Number(p.price).toLocaleString("ar-EG")+' جنيه · '+(p.is_available?"ظاهر":"مخفي")+'</small></div><div class="row-actions"><button class="small-btn" data-edit-product="'+p.id+'">تعديل</button><button class="small-btn danger" data-del-product="'+p.id+'">حذف</button></div></div>').join(""):'<p class="form-message">لا توجد منتجات مطابقة للبحث أو الفلترة.</p>';
  $("adminProducts").querySelectorAll("[data-edit-product]").forEach(b=>b.onclick=()=>openProduct(b.dataset.editProduct));
  $("adminProducts").querySelectorAll("[data-del-product]").forEach(b=>b.onclick=()=>deleteProduct(b.dataset.delProduct));
 }
+$("productSearch").addEventListener("input",renderAdminProducts);
+$("productCategoryFilter").addEventListener("change",renderAdminProducts);
+$("toggleProductFilters").addEventListener("click",()=>{const panel=$("productFilterPanel"),opening=panel.classList.contains("hidden");panel.classList.toggle("hidden",!opening);$("toggleProductFilters").setAttribute("aria-expanded",String(opening));});
+$("clearProductFilters").addEventListener("click",()=>{$("productSearch").value="";$("productCategoryFilter").value="";renderAdminProducts();});
 $("addProductBtn").onclick=()=>openProduct(null);$("closeDialog").onclick=()=>$("productDialog").close();
 function openProduct(id){
  if(!categories.length){alert("أضف قسمًا أولًا.");return;}
