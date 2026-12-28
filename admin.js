@@ -107,7 +107,13 @@ async function uploadSingleProductImage(productId,file){
  const bytes=new Uint8Array(await file.arrayBuffer());
  let binary="";
  for(let i=0;i<bytes.length;i+=0x8000)binary+=String.fromCharCode(...bytes.subarray(i,i+0x8000));
- const {data,error}=await db.functions.invoke("product-image-upload",{body:{product_id:String(productId),file_name:file.name,content_type:file.type,file_base64:btoa(binary)}});
+ let timeoutId;
+ const uploadRequest=db.functions.invoke("product-image-upload",{body:{product_id:String(productId),file_name:file.name,content_type:file.type,file_base64:btoa(binary)}});
+ let result;
+ try{
+  result=await Promise.race([uploadRequest,new Promise((_,reject)=>{timeoutId=setTimeout(()=>reject(new Error("انتهت مهلة رفع الصورة بعد 30 ثانية. المنتج محفوظ؛ أعد رفع الصورة من تعديل المنتج.")),30000);})]);
+ }finally{if(timeoutId)clearTimeout(timeoutId);}
+ const {data,error}=result;
  if(error)throw error;
  if(data?.error)throw new Error(data.error);
  if(!data?.success||!data?.image_url)throw new Error("لم يتم استلام تأكيد رفع الصورة.");
@@ -146,7 +152,7 @@ $("productForm").addEventListener("submit",async e=>{
   if(error.context&&typeof error.context.json==="function"){
    try{const body=await error.context.json();detail=body.error||body.message||body.details||detail;}catch(_){}
   }
-  msg("productMessage","تعذر إكمال الحفظ: "+detail+(productId&&!id?" — المنتج محفوظ بالفعل؛ راجع قائمة المنتجات.":""));
+  msg("productMessage","تعذر رفع الصورة: "+detail+(productId?" — بيانات المنتج محفوظة؛ افتح تعديل المنتج وأعد رفع الصورة دون إنشاء منتج جديد.":""));
  }finally{if(saveButton){saveButton.disabled=false;saveButton.textContent="حفظ المنتج";}}
 });
 async function deleteProduct(id){if(!confirm("هل تريد حذف المنتج نهائيًا؟"))return;const {error}=await db.from("products").delete().eq("id",id);if(error)alert(error.message);else loadProducts();}
